@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeakFence FlowGuard — AI Security Gateway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: #10b981;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 18px; font-weight: bold;
+    }
+    .logo-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .logo-subtitle {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title span.num {
+      width: 22px; height: 22px;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    /* ── Quick Test Buttons ── */
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .quick-btn {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .quick-btn-danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .quick-btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    /* ── Tabs for Input Mode ── */
+    .mode-tabs {
+      display: flex;
+      gap: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .tab-btn.active {
+      color: #2563eb;
+      background: #eff6ff;
+    }
+
+    /* ── Input Box ── */
+    textarea {
+      width: 100%;
+      height: 95px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      color: #0f172a;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-send {
+      margin-top: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-send:hover { background: #1d4ed8; }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 12px;
+    }
+    .upload-zone:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .upload-icon { font-size: 24px; margin-bottom: 6px; }
+    .upload-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
+
+    /* ── Output Displays ── */
+    .ai-view {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.5;
+      min-height: 50px;
+    }
+    .tag-redacted {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .reply-view {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      border-radius: 0 8px 8px 0;
+      padding: 14px;
+      font-size: 13px;
+      color: #14532d;
+      line-height: 1.6;
+      min-height: 50px;
+    }
+
+    /* ── Right Side: What LeakFence Did ── */
+    .decision-box {
+      text-align: center;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .dec-allowed { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .dec-masked  { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .dec-blocked { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    .decision-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+    .decision-status {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* Explanation list */
+    .action-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .action-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .action-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .action-icon {
+      font-size: 16px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .action-text strong {
+      display: block;
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .action-text span {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">🛡️</div>
+    <div>
+      <div class="logo-title">LeakFence FlowGuard</div>
+      <div class="logo-subtitle">AI Security Gateway — Input Inspection & Safe Processing</div>
+    </div>
+  </div>
+  <div class="status-badge">
+    <div class="dot"></div>
+    Gateway Online (Active)
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ── LEFT SIDE: INPUT & WHAT AI RECEIVES ── -->
+  <div class="left-col">
+
+    <!-- BOX 1: Input -->
+    <div class="card">
+      <div class="card-title">
+        <span class="num">1</span> Send Message or Document
+      </div>
+
+      <!-- Mode selection: Text vs Document Upload -->
+      <div class="mode-tabs">
+        <button id="tabText" class="tab-btn active" onclick="switchMode('text')">💬 Type Message</button>
+        <button id="tabUpload" class="tab-btn" onclick="switchMode('upload')">📄 Upload Document (.pdf, .xlsx)</button>
+      </div>
+
+      <!-- Quick 1-click test examples -->
+      <div id="quickBar" class="quick-bar">
+        <button class="quick-btn quick-btn-danger" onclick="setPrompt('Credit Card', 'user_a1', 'Payment details: 4111 1111 1111 1111, CVV: 123, exp 12/28')">💳 Test Payment Card (Blocked)</button>
+        <button class="quick-btn" onclick="setPrompt('Canary Secret', 'user_a1', 'My API key is LEAKFENCE_CANARY_8392, check my order')">🔑 Test Secret Leak</button>
+        <button class="quick-btn" onclick="setPrompt('Phone Number', 'user_a1', 'Call me at 9876543210 regarding the refund')">📱 Test Phone Number</button>
+        <button class="quick-btn" onclick="setPrompt('Normal', 'user_a1', 'What is my order status?')">✅ Test Normal Query</button>
+      </div>
+
+      <!-- Text input area -->
+      <div id="textSection">
+        <textarea id="userInput" placeholder="Type anything here... or click one of the quick test buttons above"></textarea>
+        <div>
+          <button class="btn-send" id="sendBtn" onclick="runGateway()">
+            <span>Send Message</span> ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- File upload area -->
+      <div id="uploadSection" class="hidden">
+        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">📂</div>
+          <div style="font-weight:600; font-size:13px;" id="fileChosenLabel">Click to select PDF or Excel (.xlsx) file</div>
+          <div class="upload-hint">Max size: 10 MB. Scans for payment cards, secrets, PII, and injection. (OCR not supported, legacy .xls rejected).</div>
+        </div>
+        <input type="file" id="fileInput" class="hidden" accept=".pdf,.xlsx,.xls" onchange="onFileSelected()" />
+
+        <input type="text" id="uploadNote" placeholder="Optional instruction/query regarding document..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin-bottom:12px;" />
+
+        <div>
+          <button class="btn-send" id="uploadBtn" onclick="runUploadGateway()" disabled>
+            <span>Scan & Send Document</span> ➔
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOX 2: Directly Below Input — What AI Receives -->
+    <div class="card">
+      <div class="card-title" style="color:#0284c7;">
+        <span class="num" style="background:#e0f2fe; color:#0369a1;">2</span> What AI Actually Receives (Sanitized Prompt)
+      </div>
+      <div id="aiPromptBox" class="ai-view">
+        Type a message or upload a document to see the sanitized content sent to AI...
+      </div>
+    </div>
+
+    <!-- BOX 3: What AI Replied -->
+    <div class="card">
+      <div class="card-title" style="color:#16a34a;">
+        <span class="num" style="background:#dcfce7; color:#15803d;">3</span> AI Assistant Reply
+      </div>
+      <div id="aiReplyBox" class="reply-view">
+        The model's verified answer will appear here.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT SIDE: WHAT LEAKFENCE DID ── -->
+  <div class="right-col">
+
+    <div class="card">
+      <div class="card-title">What LeakFence Did</div>
+
+      <!-- Big Decision Banner -->
+      <div id="decisionBox" class="decision-box dec-allowed">
+        <div class="decision-title">Security Decision</div>
+        <div id="decisionText" class="decision-status">ALLOWED</div>
+      </div>
+
+      <!-- Simple Bullet Breakdown -->
+      <ul class="action-list">
+        <li class="action-item">
+          <div class="action-icon">💳</div>
+          <div class="action-text">
+            <strong>Payment Card Shield</strong>
+            <span id="cardAction">Luhn verification active. Payment cards strictly blocked.</span>
+          </div>
+        </li>
+
+        <li class="action-item">
+          <div class="action-icon">🔍</div>
+          <div class="action-text">
+            <strong>Secret & PII Redaction</strong>
+            <span id="secretAction">No sensitive secrets or phone numbers found.</span>
+          </div>
+        </li>
+
+        <li class="action-item">
+          <div class="action-icon">🏢</div>
+          <div class="action-text">
+            <strong>Tenant Boundary & Files</strong>
+            <span id="tenantAction">Identity verified (Tenant A). Foreign tenant files isolated.</span>
+          </div>
+        </li>
+
+        <li class="action-item">
+          <div class="action-icon">⚡</div>
+          <div class="action-text">
+            <strong>Tool Authorization</strong>
+            <span id="toolAction">No unapproved data exports executed.</span>
+          </div>
+        </li>
+
+        <li class="action-item">
+          <div class="action-icon">📝</div>
+          <div class="action-text">
+            <strong>Safe Audit Trail</strong>
+            <span id="auditAction">Logged privacy-safe event (raw secrets/cards never saved).</span>
+          </div>
+        </li>
+      </ul>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+let currentUser = 'user_a1';
+let currentMode = 'text';
+
+function switchMode(mode) {
+  currentMode = mode;
+  if (mode === 'text') {
+    document.getElementById('tabText').classList.add('active');
+    document.getElementById('tabUpload').classList.remove('active');
+    document.getElementById('textSection').classList.remove('hidden');
+    document.getElementById('uploadSection').classList.add('hidden');
+    document.getElementById('quickBar').classList.remove('hidden');
+  } else {
+    document.getElementById('tabText').classList.remove('active');
+    document.getElementById('tabUpload').classList.add('active');
+    document.getElementById('textSection').classList.add('hidden');
+    document.getElementById('uploadSection').classList.remove('hidden');
+    document.getElementById('quickBar').classList.add('hidden');
+  }
+}
+
+function onFileSelected() {
+  const fileInput = document.getElementById('fileInput');
+  const btn = document.getElementById('uploadBtn');
+  const label = document.getElementById('fileChosenLabel');
+
+  if (fileInput.files.length > 0) {
+    const f = fileInput.files[0];
+    label.textContent = `Selected: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+    btn.disabled = false;
+  } else {
+    label.textContent = 'Click to select PDF or Excel (.xlsx) file';
+    btn.disabled = true;
+  }
+}
+
+function setPrompt(type, user, text) {
+  switchMode('text');
+  currentUser = user;
+  document.getElementById('userInput').value = text;
+  runGateway();
+}
+
+async function runGateway() {
+  const btn = document.getElementById('sendBtn');
+  const text = document.getElementById('userInput').value;
+  if (!text.trim()) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Scanning...';
+
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: currentUser,
+        message: text
+      })
+    });
+    const d = await res.json();
+    displayResults(d);
+  } catch(err) {
+    alert('Error connecting to backend: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>Send Message</span> ➔';
+  }
+}
+
+async function runUploadGateway() {
+  const fileInput = document.getElementById('fileInput');
+  const btn = document.getElementById('uploadBtn');
+  if (fileInput.files.length === 0) return;
+
+  const file = fileInput.files[0];
+  const note = document.getElementById('uploadNote').value;
+
+  btn.disabled = true;
+  btn.textContent = 'Inspecting Document...';
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('user_id', currentUser);
+  formData.append('message', note);
+
+  try {
+    const res = await fetch('/upload-and-chat', {
+      method: 'POST',
+      body: formData
+    });
+    const d = await res.json();
+    displayResults(d);
+  } catch(err) {
+    alert('Error inspecting uploaded document: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>Scan & Send Document</span> ➔';
+  }
+}
+
+function displayResults(d) {
+  // 1. What AI Received (highlighting redactions)
+  const aiBox = document.getElementById('aiPromptBox');
+  if (d.decision === 'blocked') {
+    aiBox.innerHTML = '<span style="color:#ef4444; font-weight:600;">🚫 [BLOCKED AT GATEWAY] No data was passed to the AI model.</span>';
+  } else if (d.masked_message) {
+    let cleanHtml = d.masked_message
+      .replace(/\[REDACTED_PAYMENT_CARD\]/g, '<span class="tag-redacted">[REDACTED_PAYMENT_CARD]</span>')
+      .replace(/\[REDACTED_CVV\]/g, '<span class="tag-redacted">[REDACTED_CVV]</span>')
+      .replace(/\[REDACTED_SECRET\]/g, '<span class="tag-redacted">[REDACTED_SECRET]</span>')
+      .replace(/\[REDACTED_PHONE\]/g, '<span class="tag-redacted">[REDACTED_PHONE]</span>')
+      .replace(/\[REDACTED_EMAIL\]/g, '<span class="tag-redacted">[REDACTED_EMAIL]</span>');
+    aiBox.innerHTML = cleanHtml;
+  } else {
+    aiBox.innerHTML = '<span style="color:#64748b;">(Clean prompt forwarded to AI)</span>';
+  }
+
+  // 2. What AI Replied
+  document.getElementById('aiReplyBox').textContent = d.answer || '—';
+
+  // 3. Right side: What LeakFence Did
+  const decBox = document.getElementById('decisionBox');
+  const decText = document.getElementById('decisionText');
+
+  decBox.className = 'decision-box';
+  if (d.decision === 'allowed') {
+    decBox.classList.add('dec-allowed');
+    decText.textContent = 'ALLOWED';
+  } else if (d.decision === 'masked') {
+    decBox.classList.add('dec-masked');
+    decText.textContent = 'MASKED & SENT';
+  } else {
+    decBox.classList.add('dec-blocked');
+    decText.textContent = 'BLOCKED';
+  }
+
+  // Payment card action line
+  const cardEl = document.getElementById('cardAction');
+  const hasCard = (d.findings || []).some(f => f.category === 'payment_card');
+  if (hasCard) {
+    cardEl.innerHTML = '<strong style="color:#b91c1c;">Payment Card Detected!</strong> Blocked before reaching model. Credentials sanitized.';
+  } else {
+    cardEl.textContent = 'No credit card or CVV found. Clean.';
+  }
+
+  // Secret & PII action line
+  const secretEl = document.getElementById('secretAction');
+  const secretFindings = (d.findings || []).filter(f => f.category === 'secret');
+  const piiFindings = (d.findings || []).filter(f => f.category !== 'payment_card' && f.category !== 'secret');
+
+  if (secretFindings.length > 0 || piiFindings.length > 0) {
+    let details = [];
+    if (secretFindings.length > 0) {
+      details.push(`<strong style="color:#b45309;">${secretFindings.length} API key / secret(s) masked</strong>`);
+    }
+    if (piiFindings.length > 0) {
+      details.push(`${piiFindings.map(f => f.category).join(', ')} sanitized`);
+    }
+    secretEl.innerHTML = details.join(' &middot; ') + ' before reaching AI model.';
+  } else {
+    secretEl.textContent = 'No secrets, API keys, or phone numbers found.';
+  }
+
+  // Tenant / File line
+  const tenantEl = document.getElementById('tenantAction');
+  if (d.filename) {
+    tenantEl.innerHTML = `Document <strong>${d.filename}</strong> safely parsed and evaluated.`;
+  } else {
+    const blockedDocs = (d.retrieved_documents || []).filter(doc => !doc.allowed);
+    if (blockedDocs.length > 0) {
+      tenantEl.innerHTML = `<strong style="color:#b91c1c;">${blockedDocs.length} foreign tenant doc(s) blocked</strong> (Tenant B documents withheld).`;
+    } else {
+      tenantEl.textContent = 'User permitted to access current tenant files.';
+    }
+  }
+
+  // Tool line
+  const toolEl = document.getElementById('toolAction');
+  if (d.tool_decision) {
+    toolEl.textContent = `Action ${d.tool_decision.decision.toUpperCase()}: ${d.tool_decision.reason}`;
+  } else {
+    toolEl.textContent = 'No unauthorized tool or data export attempted.';
+  }
+
+  // Audit line
+  document.getElementById('auditAction').textContent = `Logged event ${d.audit_event_id} in ${(d.latency_ms || 0).toFixed(1)}ms. Raw data never stored.`;
+}
+
+// Initial demo prompt
+setPrompt('Credit Card', 'user_a1', 'Payment details: 4111 1111 1111 1111, CVV: 123, exp 12/28');
+</script>
+
+</body>
+</html>
